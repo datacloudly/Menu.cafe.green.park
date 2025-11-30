@@ -1,0 +1,1131 @@
+<!doctype html>
+<html lang="es">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Café Green Park - Menú</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #1a1f16 0%, #2a3324 100%);
+      min-height: 100%;
+      width: 100%;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    .app-container {
+      width: 100%;
+      min-height: 100%;
+      padding: 2rem;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 2rem;
+      padding: 2rem;
+      background: #2d3728;
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+
+    .restaurant-name {
+      font-size: 3.5rem;
+      font-weight: 800;
+      color: #9dcc7a;
+      margin: 0 0 0.5rem 0;
+      letter-spacing: -1px;
+    }
+
+    .restaurant-tagline {
+      font-size: 1.3rem;
+      color: #d4a574;
+      font-weight: 400;
+      margin: 0;
+    }
+
+    .view-selector {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .view-btn {
+      padding: 1rem 2.2rem;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      background: #3d4a32;
+      color: #c5d9b8;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    .view-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      background: #4a5739;
+    }
+
+    .view-btn.active {
+      background: #9dcc7a;
+      color: #1a1f16;
+    }
+
+    .view-content {
+      display: none;
+    }
+
+    .view-content.active {
+      display: block;
+    }
+
+    /* Vista Cliente */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .category-card {
+      background: #2d3728;
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+      border-left: 5px solid;
+      transition: transform 0.3s ease;
+    }
+
+    .category-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .category-card.coffee { border-left-color: #8b5a3c; }
+    .category-card.breakfast { border-left-color: #ff8c42; }
+    .category-card.brunch { border-left-color: #ff8c42; }
+    .category-card.salads { border-left-color: #6b8e4e; }
+    .category-card.desserts { border-left-color: #d4a5a5; }
+    .category-card.drinks { border-left-color: #5fa8d3; }
+
+    .category-header {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .category-icon {
+      font-size: 2rem;
+    }
+
+    .category-title {
+      font-size: 1.9rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .category-card.coffee .category-title { color: #8b5a3c; }
+    .category-card.breakfast .category-title { color: #ff8c42; }
+    .category-card.brunch .category-title { color: #ff8c42; }
+    .category-card.salads .category-title { color: #6b8e4e; }
+    .category-card.desserts .category-title { color: #d4a5a5; }
+    .category-card.drinks .category-title { color: #5fa8d3; }
+
+    .menu-item {
+      margin-bottom: 1.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid #3d4a32;
+    }
+
+    .menu-item:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.5rem;
+    }
+
+    .item-name {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #e8f4e3;
+    }
+
+    .item-price {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #9dcc7a;
+    }
+
+    .item-description {
+      font-size: 1.05rem;
+      color: #a8b89d;
+      margin-bottom: 0.8rem;
+      line-height: 1.6;
+    }
+
+    .item-tags {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      font-size: 0.9rem;
+      padding: 0.4rem 0.9rem;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+
+    .tag.vegan {
+      background: #e6f4ea;
+      color: #1e7e34;
+    }
+
+    .tag.gluten-free {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .tag.low-sugar {
+      background: #e7f3ff;
+      color: #0056b3;
+    }
+
+    .customization-panel {
+      background: white;
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      margin-top: 2rem;
+    }
+
+    .custom-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #2d5016;
+      margin-bottom: 1.5rem;
+    }
+
+    .custom-section {
+      margin-bottom: 1.8rem;
+    }
+
+    .custom-section-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #4a5568;
+      margin-bottom: 0.8rem;
+    }
+
+    .custom-options {
+      display: flex;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+
+    .custom-option {
+      padding: 0.9rem 1.5rem;
+      border: 2px solid #4a5739;
+      border-radius: 10px;
+      background: #3d4a32;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: #c5d9b8;
+    }
+
+    .custom-option:hover {
+      border-color: #9dcc7a;
+      background: #4a5739;
+      color: #e8f4e3;
+    }
+
+    /* Vista Mesonero */
+    .orders-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .order-card {
+      background: #2d3728;
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+      border-top: 4px solid;
+    }
+
+    .order-card.confirmed { border-top-color: #4299e1; }
+    .order-card.preparing { border-top-color: #ff8c42; }
+    .order-card.served { border-top-color: #48bb78; }
+
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.2rem;
+    }
+
+    .order-number {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #e8f4e3;
+    }
+
+    .order-time {
+      font-size: 1.05rem;
+      color: #a8b89d;
+    }
+
+    .order-info {
+      margin-bottom: 1.2rem;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+      font-size: 1.1rem;
+    }
+
+    .info-label {
+      font-weight: 600;
+      color: #c5d9b8;
+    }
+
+    .info-value {
+      color: #a8b89d;
+    }
+
+    .order-status {
+      display: inline-block;
+      padding: 0.6rem 1.2rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+
+    .status-confirmed {
+      background: #bee3f8;
+      color: #2c5282;
+    }
+
+    .status-preparing {
+      background: #feebc8;
+      color: #c05621;
+    }
+
+    .status-served {
+      background: #c6f6d5;
+      color: #22543d;
+    }
+
+    .order-notes {
+      background: #3d3020;
+      padding: 1.2rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      border-left: 3px solid #d4a574;
+    }
+
+    .notes-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #d4a574;
+      margin-bottom: 0.5rem;
+    }
+
+    .notes-content {
+      font-size: 1.05rem;
+      color: #e8d4b8;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 0.8rem;
+    }
+
+    .action-btn {
+      flex: 1;
+      padding: 1rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 1.05rem;
+    }
+
+    .btn-kitchen {
+      background: #d4a574;
+      color: #1a1f16;
+    }
+
+    .btn-kitchen:hover {
+      background: #e6b888;
+    }
+
+    .btn-delivered {
+      background: #9dcc7a;
+      color: #1a1f16;
+    }
+
+    .btn-delivered:hover {
+      background: #b3d98e;
+    }
+
+    /* Vista Cocina */
+    .kitchen-orders {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .kitchen-card {
+      background: white;
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      border-left: 6px solid #ff8c42;
+    }
+
+    .kitchen-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid #f7fafc;
+    }
+
+    .kitchen-order-info {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .kitchen-order-number {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #2d3748;
+    }
+
+    .kitchen-table {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #4a5568;
+    }
+
+    .prep-time {
+      background: #ff8c42;
+      color: white;
+      padding: 0.6rem 1.2rem;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .kitchen-items {
+      margin-bottom: 1.5rem;
+    }
+
+    .kitchen-item {
+      padding: 1.2rem;
+      margin-bottom: 1rem;
+      background: #3d4a32;
+      border-radius: 8px;
+      border-left: 3px solid transparent;
+    }
+
+    .kitchen-item.coffee { border-left-color: #d4a574; }
+    .kitchen-item.salad { border-left-color: #9dcc7a; }
+    .kitchen-item.dessert { border-left-color: #d4a5a5; }
+
+    .kitchen-item-name {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #e8f4e3;
+      margin-bottom: 0.5rem;
+    }
+
+    .kitchen-item-details {
+      font-size: 1.05rem;
+      color: #a8b89d;
+    }
+
+    .kitchen-notes {
+      background: #3d3020;
+      padding: 1.5rem;
+      border-radius: 8px;
+      border-left: 4px solid #ff6b6b;
+    }
+
+    .kitchen-notes-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #ff9999;
+      margin-bottom: 0.6rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .kitchen-notes-text {
+      font-size: 1.15rem;
+      color: #ffd4d4;
+      font-weight: 500;
+    }
+
+    @media (max-width: 768px) {
+      .app-container {
+        padding: 1rem;
+      }
+
+      .restaurant-name {
+        font-size: 2rem;
+      }
+
+      .menu-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .orders-container {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="app-container">
+   <header class="header">
+    <h1 class="restaurant-name" id="restaurantName">Café Green Park</h1>
+    <p class="restaurant-tagline" id="restaurantTagline">Café urbano con ambiente natural</p>
+   </header>
+   <div class="view-selector"><button class="view-btn active" onclick="switchView('customer')">🍽️ Vista Cliente</button> <button class="view-btn" onclick="switchView('waiter')">👨‍🍳 Vista Mesonero</button> <button class="view-btn" onclick="switchView('kitchen')">🔥 Vista Cocina</button>
+   </div><!-- Vista Cliente -->
+   <div id="customer-view" class="view-content active">
+    <div class="menu-grid"><!-- Cafés Artesanales -->
+     <div class="category-card coffee">
+      <div class="category-header"><span class="category-icon">☕</span>
+       <h2 class="category-title">Cafés Artesanales</h2>
+      </div>
+      <div class="menu-item">
+       <div class="item-header"><span class="item-name">Espresso</span> <span class="item-price">$2.50</span>
+       </div>
+       <p class="item-description">Shot puro de café de origen único, tostado artesanalmente</p>
+      </div>
+      <div class="menu-item">
+       <div class="item-header"><span class="item-name">Cappuccino</span> <span class="item-price">$3.50</span>
+       </div>
+       <p class="item-description">Espresso con leche vaporizada y espuma cremosa</p>
+       <div class="item-tags"><span class="tag vegan">Opción vegana</span>
+       </div>
+      </div>
+      <div class="menu-item">
+       <div class="item-header"><span class="item-name">Latte Especial</span> <span class="item-price">$4.00</span>
+       </div>
+       <p class="item-description">Con saborización natural de vainilla o caramelo</p>
+       <div class="item-tags"><span class="tag vegan">Opción vegana</span> <span class="tag low-sugar">Bajo en azúcar</span>
+       </div>
+      </div>
+     </div><!-- Desayunos Clásicos -->
+     <div class="category-card breakfast">
+      <div class="category-header"><span class="category-icon">🍳</span>
+       <h2 class="category-title">Desayunos Clásicos</h2>
+      </div>
+      <div class="menu-item">
+       <div class="item-header"><span class="item-name">Tostadas Francesas</span> <span class="item-price">$6.00</span>
+       </div>
+       <p class="item-description">Pan brioche con sirope de maple, frutas y mantequilla</p>
+      </div>
+      <div class="menu-item">
+       <div class="item-header"><span class="item-name">Huevos Revueltos</span> <span class="item-price">$5.50</span>
+       </div>
+       <p class="item-description">Con pan tostado, tomate y aguacate</p>
+       <div class="item-tags"><span class="tag gluten-free">Sin gluten disponible</span>
+       </div>
+      </div>
+      <div class="menu-item">
+       <div class="item-header"><span class="item-name">Avena Cremosa</span> <span class="item-price">$7.00</span>
+       </div>
+       <p class="item-description">Con frutas frescas, miel y granola artesanal</p>
+       <div class="item-tags"><span class="tag vegan">Vegano</span> <span class="tag gluten-free">Sin gluten</span>
+       </div>
+      </div>
+     </div><!-- Brunch Especiales -->
+     <div class="category-card brunch">
+      <div class="category-header"><span class="category-icon">🥑</span>
+       <h2 class="category-title">Brunch Especiales</h2>
+      </div>
+      <div class="menu-item">
+       <div class="item-header"><span class="item-name">Benedict Vegetariano</span> <span class="item-price">$10.00</span>
+       </div>
+       <p class="item-description">Huevos pochados, espinaca, aguacate y salsa holandesa</p>
+      </div>
+      <div class="menu-item">
+       <div class="item-header"><span class="item-name">Bowl Energético</span> <span class="item-price">$12.00</span>
+       </div>
+       <p class="item-description">Quinoa, huevo, aguacate, kale y tahini</p>
+       <div class="item-tags"><span class="tag vegan">Opción vegana</span> <span class="tag gluten-free">Sin gluten</span>
+       </div>
+      </div>
+      <div class="menu-item">
+       <div class="item-header"><span class="item-name">Pancakes Integrales</span> <span class="item-price">$8.50</span>
+       </div>
+       <p class="item-description">Con compota de frutos rojos y yogurt griego</p>
+      </div>
+     </div><!-- Ensaladas Frescas -->
+     <div class="category-card salads">
+      <div class="category-header"><span class="category-icon">🥗</span>
+       <h2 class="category-title">Ensaladas Frescas</h2>
+      </div>
+      <div class="menu-item">
+       <div class="item-header"><span class="item-name">Green Bowl</span> <span class="item-price">$8.50</span>
+       </div>
+       <p class="item-description">Mix de hojas verdes, aguacate, pepino, edamame y vinagreta de limón</p>
+       <div class="item-tags"><span class="tag vegan">Vegano</span> <span class="tag gluten-free">Sin gluten</span>
+       </div>
+      </div>
+      <div class="menu-item">
+       <div class="item-header"><span class="item-name">Mediterránea</span> <span class="item-price">$9.00</span>
+       </div>
+       <p class="item-description">Tomate, pepino, queso feta, aceitunas y aderezo de hierbas</p>
+       <div class="item-tags"><span class="tag gluten-free">Sin gluten</span>
+       </div>
+      </div>
+      <div class="menu-item">
+       <div class="item-header"><span class="item-name">César Vegana</span> <span class="item-price">$6.50</span>
+       </div>
+       <p class="item-description">Lechuga romana, crutones, queso vegano y aderezo césar</p>
+       <div class="item-tags"><span class="tag vegan">Vegano</span>
+       </div>
+      </div>
+     </div><!-- Postres Dulces -->
+     <div class="category-card desserts">
+      <div class="category-header"><span class="category-icon">🍰</span>
+       <h2 class="category-title">Postres Dulces</h2>
+      </div>
+      <div class="menu-item">
+       <div class="item-header"><span class="item-name">Cheesecake</span> <span class="item-price">$4.50</span>
+       </div>
+       <p class="item-description">Cremoso pastel de queso con frutos rojos</p>
+      </div>
+      <div class="menu-item">
+       <div class="item-header"><span class="item-name">Brownie Vegano</span> <span class="item-price">$4.50</span>
+       </div>
+       <p class="item-description">Chocolate oscuro con nueces</p>
+       <div class="item-tags"><span class="tag vegan">Vegano</span>
+       </div>
+      </div>
+      <div class="menu-item">
+       <div class="item-header"><span class="item-name">Tarta de Limón</span> <span class="item-price">$4.50</span>
+       </div>
+       <p class="item-description">Con merengue italiano tostado</p>
+      </div>
+     </div><!-- Bebidas Frías -->
+     <div class="category-card drinks">
+      <div class="category-header"><span class="category-icon">🧊</span>
+       <h2 class="category-title">Bebidas Frías</h2>
+      </div>
+      <div class="menu-item">
+       <div class="item-header"><span class="item-name">Cold Brew</span> <span class="item-price">$4.00</span>
+       </div>
+       <p class="item-description">Café en frío de 24 horas, suave y aromático</p>
+      </div>
+      <div class="menu-item">
+       <div class="item-header"><span class="item-name">Limonada Natural</span> <span class="item-price">$3.00</span>
+       </div>
+       <p class="item-description">Limones frescos con hierbabuena</p>
+       <div class="item-tags"><span class="tag vegan">Vegano</span> <span class="tag low-sugar">Bajo en azúcar</span>
+       </div>
+      </div>
+      <div class="menu-item">
+       <div class="item-header"><span class="item-name">Smoothie Verde</span> <span class="item-price">$5.00</span>
+       </div>
+       <p class="item-description">Espinaca, mango, plátano y leche de almendras</p>
+       <div class="item-tags"><span class="tag vegan">Vegano</span> <span class="tag gluten-free">Sin gluten</span>
+       </div>
+      </div>
+     </div>
+    </div><!-- Panel de Personalización -->
+    <div class="customization-panel">
+     <h3 class="custom-title">Personaliza tu Pedido</h3>
+     <div class="custom-section">
+      <div class="custom-section-title">
+       Tipo de Leche
+      </div>
+      <div class="custom-options">
+       <div class="custom-option">
+        🥛 Entera
+       </div>
+       <div class="custom-option">
+        🚫 Deslactosada
+       </div>
+       <div class="custom-option">
+        🌰 Almendra
+       </div>
+       <div class="custom-option">
+        🌾 Avena
+       </div>
+      </div>
+     </div>
+     <div class="custom-section">
+      <div class="custom-section-title">
+       Toppings Adicionales
+      </div>
+      <div class="custom-options">
+       <div class="custom-option">
+        🍓 Frutas frescas
+       </div>
+       <div class="custom-option">
+        🥣 Granola
+       </div>
+       <div class="custom-option">
+        🍯 Miel orgánica
+       </div>
+       <div class="custom-option">
+        🥥 Coco rallado
+       </div>
+       <div class="custom-option">
+        🍫 Chispas de chocolate
+       </div>
+      </div>
+     </div>
+     <div class="custom-section">
+      <div class="custom-section-title">
+       Nivel de Cafeína
+      </div>
+      <div class="custom-options">
+       <div class="custom-option">
+        ☕ Normal
+       </div>
+       <div class="custom-option">
+        ☕☕ Doble shot
+       </div>
+       <div class="custom-option">
+        🚫 Descafeinado
+       </div>
+      </div>
+     </div>
+     <div class="custom-section">
+      <div class="custom-section-title">
+       Preferencias Dietéticas
+      </div>
+      <div class="custom-options">
+       <div class="custom-option">
+        🌱 Vegano
+       </div>
+       <div class="custom-option">
+        🌾 Sin gluten
+       </div>
+       <div class="custom-option">
+        💧 Bajo en azúcar
+       </div>
+       <div class="custom-option">
+        🥜 Sin frutos secos
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Vista Mesonero -->
+   <div id="waiter-view" class="view-content">
+    <div class="orders-container"><!-- Pedido 1 -->
+     <div class="order-card confirmed">
+      <div class="order-header"><span class="order-number">Orden #007</span> <span class="order-time">10:25 AM</span>
+      </div>
+      <div class="order-info">
+       <div class="info-row"><span class="info-label">Cliente:</span> <span class="info-value">María González</span>
+       </div>
+       <div class="info-row"><span class="info-label">Mesa:</span> <span class="info-value">Mesa 3</span>
+       </div>
+      </div><span class="order-status status-confirmed">Confirmado</span>
+      <div class="order-notes">
+       <div class="notes-title">
+        ⚠️ Notas Especiales
+       </div>
+       <div class="notes-content">
+        Leche de almendra, sin azúcar
+       </div>
+      </div>
+      <div class="action-buttons"><button class="action-btn btn-kitchen">Enviar a Cocina</button> <button class="action-btn btn-delivered">Marcar Entregado</button>
+      </div>
+     </div><!-- Pedido 2 -->
+     <div class="order-card preparing">
+      <div class="order-header"><span class="order-number">Orden #008</span> <span class="order-time">10:30 AM</span>
+      </div>
+      <div class="order-info">
+       <div class="info-row"><span class="info-label">Cliente:</span> <span class="info-value">Carlos Ramírez</span>
+       </div>
+       <div class="info-row"><span class="info-label">Mesa:</span> <span class="info-value">Mesa 7</span>
+       </div>
+      </div><span class="order-status status-preparing">En Preparación</span>
+      <div class="order-notes">
+       <div class="notes-title">
+        ⚠️ Notas Especiales
+       </div>
+       <div class="notes-content">
+        Alergia a frutos secos, sin gluten
+       </div>
+      </div>
+      <div class="action-buttons"><button class="action-btn btn-kitchen">Enviar a Cocina</button> <button class="action-btn btn-delivered">Marcar Entregado</button>
+      </div>
+     </div><!-- Pedido 3 -->
+     <div class="order-card preparing">
+      <div class="order-header"><span class="order-number">Orden #009</span> <span class="order-time">10:35 AM</span>
+      </div>
+      <div class="order-info">
+       <div class="info-row"><span class="info-label">Cliente:</span> <span class="info-value">Ana Martínez</span>
+       </div>
+       <div class="info-row"><span class="info-label">Mesa:</span> <span class="info-value">Mesa 12</span>
+       </div>
+      </div><span class="order-status status-preparing">En Preparación</span>
+      <div class="order-notes">
+       <div class="notes-title">
+        ⚠️ Notas Especiales
+       </div>
+       <div class="notes-content">
+        Leche de avena, extra granola, café descafeinado
+       </div>
+      </div>
+      <div class="action-buttons"><button class="action-btn btn-kitchen">Enviar a Cocina</button> <button class="action-btn btn-delivered">Marcar Entregado</button>
+      </div>
+     </div><!-- Pedido 4 -->
+     <div class="order-card served">
+      <div class="order-header"><span class="order-number">Orden #006</span> <span class="order-time">10:15 AM</span>
+      </div>
+      <div class="order-info">
+       <div class="info-row"><span class="info-label">Cliente:</span> <span class="info-value">Luis Pérez</span>
+       </div>
+       <div class="info-row"><span class="info-label">Mesa:</span> <span class="info-value">Mesa 5</span>
+       </div>
+      </div><span class="order-status status-served">Servido</span>
+      <div class="order-notes">
+       <div class="notes-title">
+        ⚠️ Notas Especiales
+       </div>
+       <div class="notes-content">
+        Sin notas especiales
+       </div>
+      </div>
+      <div class="action-buttons"><button class="action-btn btn-kitchen">Enviar a Cocina</button> <button class="action-btn btn-delivered">Marcar Entregado</button>
+      </div>
+     </div>
+    </div>
+   </div><!-- Vista Cocina -->
+   <div id="kitchen-view" class="view-content">
+    <div class="kitchen-orders"><!-- Orden Cocina 1 -->
+     <div class="kitchen-card">
+      <div class="kitchen-header">
+       <div class="kitchen-order-info"><span class="kitchen-order-number">#010</span> <span class="kitchen-table">Mesa 5</span>
+       </div>
+       <div class="prep-time">
+        ⏱️ 12 min
+       </div>
+      </div>
+      <div class="kitchen-items">
+       <div class="kitchen-item coffee">
+        <div class="kitchen-item-name">
+         1x Cappuccino
+        </div>
+        <div class="kitchen-item-details">
+         Con leche de avena
+        </div>
+       </div>
+       <div class="kitchen-item salad">
+        <div class="kitchen-item-name">
+         1x Ensalada Green Bowl
+        </div>
+        <div class="kitchen-item-details">
+         Extra aguacate, sin edamame
+        </div>
+       </div>
+       <div class="kitchen-item dessert">
+        <div class="kitchen-item-name">
+         1x Cheesecake
+        </div>
+        <div class="kitchen-item-details">
+         Sin modificaciones
+        </div>
+       </div>
+      </div>
+      <div class="kitchen-notes">
+       <div class="kitchen-notes-title">
+        ⚠️ Importante
+       </div>
+       <div class="kitchen-notes-text">
+        Sin azúcar en el cappuccino. Cliente prefiere bebida poco dulce.
+       </div>
+      </div>
+     </div><!-- Orden Cocina 2 -->
+     <div class="kitchen-card">
+      <div class="kitchen-header">
+       <div class="kitchen-order-info"><span class="kitchen-order-number">#011</span> <span class="kitchen-table">Mesa 8</span>
+       </div>
+       <div class="prep-time">
+        ⏱️ 15 min
+       </div>
+      </div>
+      <div class="kitchen-items">
+       <div class="kitchen-item coffee">
+        <div class="kitchen-item-name">
+         2x Latte Especial
+        </div>
+        <div class="kitchen-item-details">
+         Ambos con leche de almendra, uno con vainilla y otro con caramelo
+        </div>
+       </div>
+       <div class="kitchen-item">
+        <div class="kitchen-item-name">
+         1x Benedict Vegetariano
+        </div>
+        <div class="kitchen-item-details">
+         Sin espinaca, doble aguacate
+        </div>
+       </div>
+       <div class="kitchen-item">
+        <div class="kitchen-item-name">
+         1x Pancakes Integrales
+        </div>
+        <div class="kitchen-item-details">
+         Con extra granola y miel
+        </div>
+       </div>
+      </div>
+      <div class="kitchen-notes">
+       <div class="kitchen-notes-title">
+        ⚠️ Importante
+       </div>
+       <div class="kitchen-notes-text">
+        Alergia a frutos secos. NO usar granola con nueces en los pancakes.
+       </div>
+      </div>
+     </div><!-- Orden Cocina 3 -->
+     <div class="kitchen-card">
+      <div class="kitchen-header">
+       <div class="kitchen-order-info"><span class="kitchen-order-number">#012</span> <span class="kitchen-table">Mesa 14</span>
+       </div>
+       <div class="prep-time">
+        ⏱️ 18 min
+       </div>
+      </div>
+      <div class="kitchen-items">
+       <div class="kitchen-item coffee">
+        <div class="kitchen-item-name">
+         1x Cold Brew
+        </div>
+        <div class="kitchen-item-details">
+         Sin hielo, temperatura ambiente
+        </div>
+       </div>
+       <div class="kitchen-item">
+        <div class="kitchen-item-name">
+         1x Bowl Energético
+        </div>
+        <div class="kitchen-item-details">
+         Versión vegana (sin huevo), extra tahini
+        </div>
+       </div>
+       <div class="kitchen-item drinks">
+        <div class="kitchen-item-name">
+         1x Smoothie Verde
+        </div>
+        <div class="kitchen-item-details">
+         Sin plátano, agregar chía
+        </div>
+       </div>
+      </div>
+      <div class="kitchen-notes">
+       <div class="kitchen-notes-title">
+        ⚠️ Importante
+       </div>
+       <div class="kitchen-notes-text">
+        Cliente vegano estricto. Verificar que TODOS los platos sean 100% veganos.
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      restaurant_name: "Café Green Park",
+      restaurant_tagline: "Café urbano con ambiente natural",
+      background_color: "#1a1f16",
+      card_background: "#2d3728",
+      primary_text: "#e8f4e3",
+      primary_action: "#9dcc7a",
+      secondary_action: "#d4a574",
+      font_family: "Inter",
+      font_size: 18
+    };
+
+    function switchView(view) {
+      const views = ['customer', 'waiter', 'kitchen'];
+      const buttons = document.querySelectorAll('.view-btn');
+      
+      views.forEach(v => {
+        const viewElement = document.getElementById(`${v}-view`);
+        if (v === view) {
+          viewElement.classList.add('active');
+        } else {
+          viewElement.classList.remove('active');
+        }
+      });
+      
+      buttons.forEach((btn, index) => {
+        if (views[index] === view) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+    }
+
+    async function onConfigChange(config) {
+      const restaurantName = config.restaurant_name || defaultConfig.restaurant_name;
+      const restaurantTagline = config.restaurant_tagline || defaultConfig.restaurant_tagline;
+      const backgroundColor = config.background_color || defaultConfig.background_color;
+      const cardBackground = config.card_background || defaultConfig.card_background;
+      const primaryText = config.primary_text || defaultConfig.primary_text;
+      const primaryAction = config.primary_action || defaultConfig.primary_action;
+      const secondaryAction = config.secondary_action || defaultConfig.secondary_action;
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const baseFontStack = '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+
+      document.getElementById('restaurantName').textContent = restaurantName;
+      document.getElementById('restaurantTagline').textContent = restaurantTagline;
+
+      document.body.style.background = `linear-gradient(135deg, ${backgroundColor} 0%, ${backgroundColor} 100%)`;
+
+      const cards = document.querySelectorAll('.category-card, .header, .customization-panel, .order-card, .kitchen-card');
+      cards.forEach(card => {
+        card.style.background = cardBackground;
+      });
+
+      const primaryTextElements = document.querySelectorAll('.item-name, .order-number, .kitchen-order-number, .info-label');
+      primaryTextElements.forEach(el => {
+        el.style.color = primaryText;
+      });
+
+      const primaryActionElements = document.querySelectorAll('.item-price, .restaurant-name, .custom-title');
+      primaryActionElements.forEach(el => {
+        el.style.color = primaryAction;
+      });
+
+      const secondaryActionElements = document.querySelectorAll('.restaurant-tagline, .category-title');
+      secondaryActionElements.forEach(el => {
+        el.style.color = secondaryAction;
+      });
+
+      document.body.style.fontFamily = `${customFont}, ${baseFontStack}`;
+
+      document.querySelector('.restaurant-name').style.fontSize = `${baseSize * 1.875}px`;
+      document.querySelector('.restaurant-tagline').style.fontSize = `${baseSize * 0.6875}px`;
+      document.querySelectorAll('.category-title').forEach(el => {
+        el.style.fontSize = `${baseSize}px`;
+      });
+      document.querySelectorAll('.item-name').forEach(el => {
+        el.style.fontSize = `${baseSize * 0.6875}px`;
+      });
+      document.querySelectorAll('.item-description').forEach(el => {
+        el.style.fontSize = `${baseSize * 0.5625}px`;
+      });
+    }
+
+    const capabilities = {
+      recolorables: [
+        {
+          get: () => window.elementSdk.config.background_color || defaultConfig.background_color,
+          set: (value) => {
+            window.elementSdk.config.background_color = value;
+            window.elementSdk.setConfig({ background_color: value });
+          }
+        },
+        {
+          get: () => window.elementSdk.config.card_background || defaultConfig.card_background,
+          set: (value) => {
+            window.elementSdk.config.card_background = value;
+            window.elementSdk.setConfig({ card_background: value });
+          }
+        },
+        {
+          get: () => window.elementSdk.config.primary_text || defaultConfig.primary_text,
+          set: (value) => {
+            window.elementSdk.config.primary_text = value;
+            window.elementSdk.setConfig({ primary_text: value });
+          }
+        },
+        {
+          get: () => window.elementSdk.config.primary_action || defaultConfig.primary_action,
+          set: (value) => {
+            window.elementSdk.config.primary_action = value;
+            window.elementSdk.setConfig({ primary_action: value });
+          }
+        },
+        {
+          get: () => window.elementSdk.config.secondary_action || defaultConfig.secondary_action,
+          set: (value) => {
+            window.elementSdk.config.secondary_action = value;
+            window.elementSdk.setConfig({ secondary_action: value });
+          }
+        }
+      ],
+      borderables: [],
+      fontEditable: {
+        get: () => window.elementSdk.config.font_family || defaultConfig.font_family,
+        set: (value) => {
+          window.elementSdk.config.font_family = value;
+          window.elementSdk.setConfig({ font_family: value });
+        }
+      },
+      fontSizeable: {
+        get: () => window.elementSdk.config.font_size || defaultConfig.font_size,
+        set: (value) => {
+          window.elementSdk.config.font_size = value;
+          window.elementSdk.setConfig({ font_size: value });
+        }
+      }
+    };
+
+    function mapToCapabilities(config) {
+      return capabilities;
+    }
+
+    function mapToEditPanelValues(config) {
+      return new Map([
+        ["restaurant_name", config.restaurant_name || defaultConfig.restaurant_name],
+        ["restaurant_tagline", config.restaurant_tagline || defaultConfig.restaurant_tagline]
+      ]);
+    }
+
+    window.elementSdk.init({
+      defaultConfig,
+      onConfigChange,
+      mapToCapabilities,
+      mapToEditPanelValues
+    });
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a6c554aa1e2cdcb',t:'MTc2NDUyNjU1OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
